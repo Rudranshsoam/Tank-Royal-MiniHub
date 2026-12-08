@@ -18,39 +18,40 @@
             display: block;
             cursor: crosshair;
         }
-        /* Mobile gameplay & UI viewport: scale evenly in both directions with empty outer boundary. */
-        body { --mobile-screen-scale: 1; }
+        /* Mobile gameplay & UI viewport: fixed 80% scale with 1.4x width stretch and empty outer boundary. */
+        body { --mobile-screen-scale: 0.8; --mobile-width-stretch: 1.4; }
         body.mobile-mode #c {
             position: fixed;
             left: 50%; top: 50%;
-            width: calc(100vw * var(--mobile-screen-scale));
+            width: calc(100vw * var(--mobile-screen-scale) * var(--mobile-width-stretch));
             height: calc(100vh * var(--mobile-screen-scale));
             transform: translate(-50%, -50%);
             z-index: 1;
         }
         body.mobile-mode #ui {
             position: fixed;
-            left: calc(50% - (50vw * var(--mobile-screen-scale)) + (12px * var(--mobile-screen-scale)));
+            left: calc(50% - (50vw * var(--mobile-screen-scale) * var(--mobile-width-stretch)) + (12px * var(--mobile-screen-scale)));
             top: calc(50% - (50vh * var(--mobile-screen-scale)) + (12px * var(--mobile-screen-scale)));
             transform: scale(var(--mobile-screen-scale));
             transform-origin: top left;
         }
         body.mobile-mode .hud-actions {
             position: fixed;
-            right: calc(50% - (50vw * var(--mobile-screen-scale)) + (12px * var(--mobile-screen-scale)));
+            right: calc(50% - (50vw * var(--mobile-screen-scale) * var(--mobile-width-stretch)) + (12px * var(--mobile-screen-scale)));
             top: calc(50% - (50vh * var(--mobile-screen-scale)) + (12px * var(--mobile-screen-scale)));
             transform: scale(var(--mobile-screen-scale));
             transform-origin: top right;
         }
         body.mobile-mode #mobile-controls {
-            left: 50%; top: 50%; right: auto; bottom: auto; inset: auto;
-            width: 100vw; height: 100vh;
-            transform: translate(-50%, -50%) scale(var(--mobile-screen-scale));
+            inset: 0;
+            width: auto;
+            height: auto;
+            transform: scale(var(--mobile-screen-scale));
             transform-origin: center center;
         }
         body.mobile-mode .overlay {
             left: 50%; top: 50%; right: auto; bottom: auto;
-            width: calc(100vw * var(--mobile-screen-scale));
+            width: calc(100vw * var(--mobile-screen-scale) * var(--mobile-width-stretch));
             height: calc(100vh * var(--mobile-screen-scale));
             transform: translate(-50%, -50%);
             overflow-y: auto;
@@ -413,11 +414,10 @@
         <div class="settings-row"><label for="volume-slider">Sound volume</label><input id="volume-slider" type="range" min="0" max="100" value="65" oninput="setVolume(this.value)"><b id="volume-value">65%</b></div>
         <div class="settings-row"><label for="sound-toggle">Sound effects</label><input id="sound-toggle" type="checkbox" checked onchange="toggleSound(this.checked)"></div>
         <div class="settings-row" id="mobile-screen-size-row" style="display:none">
-            <label for="mobile-screen-size">Mobile screen size</label>
-            <input id="mobile-screen-size" type="range" min="60" max="100" step="5" value="100" oninput="setMobileScreenSize(this.value)">
-            <b id="mobile-screen-size-value">100%</b>
+            <label>Mobile screen size</label>
+            <b id="mobile-screen-size-value">80% (1.4x Width)</b>
         </div>
-        <p class="small-note" id="screen-size-note" style="display:none">Scales the gameplay viewport, HUD, joysticks, and menus evenly with empty outer borders. Proportions stay the same.</p>
+        <p class="small-note" id="screen-size-note" style="display:none">Fixed at 80% scale with 1.4x width proportion and empty outer borders.</p>
         <p class="small-note">Your settings and best score are saved on this device.</p>
         <div class="menu-actions">
             <button type="button" class="btn" onclick="closeSettings()">BACK</button>
@@ -519,6 +519,8 @@ let bestScore = Number(localStorage.getItem('brBestScore') || 0);
 let metaCoins = Number(localStorage.getItem('brMetaCoins') || 0);
 let gameStarted = false;
 let mobileMode = false;
+const MOBILE_FIXED_SCALE = 0.8;
+const MOBILE_WIDTH_STRETCH = 1.4;
 const touchControls = document.getElementById('mobile-controls');
 const deviceScreen = document.getElementById('device-screen');
 const leftStick = { active:false, pointerId:null, x:0, y:0 };
@@ -528,6 +530,7 @@ let mobileAim = { x:1, y:0 };
 function selectDevice(mode) {
     mobileMode = mode === 'mobile';
     document.body.classList.toggle('mobile-mode', mobileMode);
+    applyMobileScreenSize();
     deviceScreen.classList.remove('active');
     menuScreen.classList.add('active');
     document.getElementById('device-instructions').textContent = mobileMode
@@ -665,20 +668,14 @@ function openSettings() {
     const sizeNote = document.getElementById('screen-size-note');
     sizeRow.style.display = mobileMode ? 'flex' : 'none';
     sizeNote.style.display = mobileMode ? 'block' : 'none';
-    const savedSize = Number(localStorage.getItem('brMobileScreenSize') || 100);
-    document.getElementById('mobile-screen-size').value = savedSize;
-    document.getElementById('mobile-screen-size-value').textContent = savedSize + '%';
-    applyMobileScreenSize(savedSize);
+    applyMobileScreenSize();
     updateTouchControls();
 }
-function setMobileScreenSize(value) {
-    const size = Math.max(60, Math.min(100, Number(value) || 100));
-    localStorage.setItem('brMobileScreenSize', String(size));
-    document.getElementById('mobile-screen-size-value').textContent = size + '%';
-    applyMobileScreenSize(size);
-}
-function applyMobileScreenSize(value) {
-    document.body.style.setProperty('--mobile-screen-scale', String(value / 100));
+function applyMobileScreenSize() {
+    document.body.style.setProperty('--mobile-screen-scale', String(MOBILE_FIXED_SCALE));
+    document.body.style.setProperty('--mobile-width-stretch', String(MOBILE_WIDTH_STRETCH));
+    const label = document.getElementById('mobile-screen-size-value');
+    if (label) label.textContent = '80% (1.4x Width)';
 }
 function closeSettings() {
     settingsScreen.classList.remove('active');
@@ -727,7 +724,7 @@ function returnToMenu() {
 function resize() { c.width = window.innerWidth; c.height = window.innerHeight; }
 window.onresize = resize;
 resize();
-applyMobileScreenSize(Number(localStorage.getItem('brMobileScreenSize') || 100));
+applyMobileScreenSize();
 
 // --- SFX Synth (Web Audio API) ---
 const AudioFX = {
