@@ -11,11 +11,58 @@
             background: #171a17;
             font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
             user-select: none;
+            -webkit-user-select: none;
             color: #e5e2d8;
         }
         canvas {
             display: block;
             cursor: crosshair;
+        }
+        /* Mobile gameplay & UI viewport: scale evenly in both directions with empty outer boundary. */
+        body { --mobile-screen-scale: 1; }
+        body.mobile-mode #c {
+            position: fixed;
+            left: 50%; top: 50%;
+            width: calc(100vw * var(--mobile-screen-scale));
+            height: calc(100vh * var(--mobile-screen-scale));
+            transform: translate(-50%, -50%);
+            z-index: 1;
+        }
+        body.mobile-mode #ui {
+            position: fixed;
+            left: calc(50% - (50vw * var(--mobile-screen-scale)) + (12px * var(--mobile-screen-scale)));
+            top: calc(50% - (50vh * var(--mobile-screen-scale)) + (12px * var(--mobile-screen-scale)));
+            transform: scale(var(--mobile-screen-scale));
+            transform-origin: top left;
+        }
+        body.mobile-mode .hud-actions {
+            position: fixed;
+            right: calc(50% - (50vw * var(--mobile-screen-scale)) + (12px * var(--mobile-screen-scale)));
+            top: calc(50% - (50vh * var(--mobile-screen-scale)) + (12px * var(--mobile-screen-scale)));
+            transform: scale(var(--mobile-screen-scale));
+            transform-origin: top right;
+        }
+        body.mobile-mode #mobile-controls {
+            left: 50%; top: 50%; right: auto; bottom: auto; inset: auto;
+            width: 100vw; height: 100vh;
+            transform: translate(-50%, -50%) scale(var(--mobile-screen-scale));
+            transform-origin: center center;
+        }
+        body.mobile-mode .overlay {
+            left: 50%; top: 50%; right: auto; bottom: auto;
+            width: calc(100vw * var(--mobile-screen-scale));
+            height: calc(100vh * var(--mobile-screen-scale));
+            transform: translate(-50%, -50%);
+            overflow-y: auto;
+        }
+        body.mobile-mode .overlay > .menu-panel,
+        body.mobile-mode .overlay > h1,
+        body.mobile-mode .overlay > p,
+        body.mobile-mode .overlay > .cards-container,
+        body.mobile-mode .overlay > .stat-pill,
+        body.mobile-mode .overlay > .menu-actions,
+        body.mobile-mode .overlay > div {
+            zoom: var(--mobile-screen-scale);
         }
         
         /* Military Glassmorphism UI */
@@ -83,8 +130,8 @@
             color: white;
             opacity: 0;
             pointer-events: none;
-            transition: opacity 0.4s ease;
-            z-index: 10;
+            transition: opacity 0.25s ease;
+            z-index: 20;
         }
         .overlay.active {
             opacity: 1;
@@ -118,22 +165,27 @@
             letter-spacing: 1px;
             cursor: pointer;
             border-radius: 3px;
-            transition: all 0.25s ease;
+            transition: all 0.2s ease;
             box-shadow: none;
+            touch-action: manipulation;
         }
         .btn:hover {
             background: #566348;
             color: #fff;
             transform: translateY(-1px);
         }
+        .btn:active {
+            background: #566348;
+            transform: scale(0.97);
+        }
 
         .menu-panel { width:min(760px,92vw); padding:28px; box-sizing:border-box; text-align:center; }
-        .settings-row { display:flex; align-items:center; justify-content:space-between; gap:24px; width:min(420px,85vw); margin:14px 0; color:#dedbcf; }
+        .settings-row { display:flex; align-items:center; justify-content:space-between; gap:24px; width:min(420px,85vw); margin:14px auto; color:#dedbcf; }
         .settings-row input { accent-color:#a5a16a; width:160px; }
         .small-note { color:#a4a795; font-size:12px; margin:12px 0 0; }
         .menu-actions { display:flex; gap:12px; flex-wrap:wrap; justify-content:center; }
         .secondary-btn { border-color:#69705e; color:#d1d0c2; }
-        .hud-actions { position:absolute; right:20px; top:20px; z-index:6; display:flex; gap:8px; }
+        .hud-actions { position:absolute; right:20px; top:20px; z-index:12; display:flex; gap:8px; pointer-events:auto; }
         .hud-actions .btn { padding:10px 16px; font-size:12px; }
         .stat-pill { display:inline-block; margin:6px; padding:7px 12px; border:1px solid #555d4e; border-radius:3px; color:#d0cfbf; font-size:12px; }
         
@@ -154,7 +206,8 @@
             width: 220px;
             text-align: center;
             cursor: pointer;
-            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            touch-action: manipulation;
+            transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
         }
         .card:hover {
             transform: translateY(-3px);
@@ -263,10 +316,10 @@
             text-shadow:0 2px 4px #000; pointer-events:none;
         }
         @media (max-width:700px) {
-            #ui { left:8px; top:8px; padding:9px; transform:scale(.78); transform-origin:top left; }
-            #ui .bar-container { width:155px; margin-bottom:7px; }
-            .hud-actions { right:8px; top:8px; gap:5px; }
-            .hud-actions .btn { padding:8px 9px; font-size:10px; letter-spacing:1px; }
+            body:not(.mobile-mode) #ui { left:8px; top:8px; padding:9px; transform:scale(.78); transform-origin:top left; }
+            body:not(.mobile-mode) #ui .bar-container { width:155px; margin-bottom:7px; }
+            body:not(.mobile-mode) .hud-actions { right:8px; top:8px; gap:5px; }
+            body:not(.mobile-mode) .hud-actions .btn { padding:8px 9px; font-size:10px; letter-spacing:1px; }
             h1 { font-size:34px; }
             .menu-panel { padding:16px; }
             .device-choice { width: min(220px, 80vw); }
@@ -295,8 +348,8 @@
 </div>
 
 <div class="hud-actions" id="hud-actions" style="display:none">
-    <button class="btn secondary-btn" onclick="openSettings()">SETTINGS</button>
-    <button class="btn secondary-btn" onclick="togglePause()">PAUSE</button>
+    <button type="button" class="btn secondary-btn" onclick="openSettings()">SETTINGS</button>
+    <button type="button" class="btn secondary-btn" onclick="togglePause()">PAUSE</button>
 </div>
 
 <div id="device-screen" class="overlay active">
@@ -304,11 +357,11 @@
         <h1>CHOOSE YOUR DEVICE</h1>
         <p>Select how you want to play. The controls will be adjusted for your device.</p>
         <div class="device-options">
-            <button class="btn device-choice" onclick="selectDevice('pc')">
+            <button type="button" class="btn device-choice" onclick="selectDevice('pc')">
                 <h2>PC / LAPTOP</h2>
                 <p>WASD movement, mouse aiming and firing.</p>
             </button>
-            <button class="btn device-choice" onclick="selectDevice('mobile')">
+            <button type="button" class="btn device-choice" onclick="selectDevice('mobile')">
                 <h2>MOBILE</h2>
                 <p>Two touch joysticks. Hold the right stick to aim and fire.</p>
             </button>
@@ -335,11 +388,11 @@
         <div class="stat-pill">BEST SCORE: <b id="menu-best">0</b></div>
         <div class="stat-pill">SCRAP COINS: <b id="menu-meta">0</b></div>
         <div class="menu-actions">
-            <button class="btn" onclick="showCharacterSelection()">PLAY</button>
-            <button class="btn secondary-btn" onclick="openMetaUpgrades()">UPGRADES</button>
-            <button class="btn secondary-btn" onclick="openSettings()">SETTINGS</button>
-            <button class="btn secondary-btn" onclick="openHelp()">HOW TO PLAY</button>
-            <button class="btn secondary-btn" onclick="changeDevice()">CHANGE DEVICE</button>
+            <button type="button" class="btn" onclick="showCharacterSelection()">PLAY</button>
+            <button type="button" class="btn secondary-btn" onclick="openMetaUpgrades()">UPGRADES</button>
+            <button type="button" class="btn secondary-btn" onclick="openSettings()">SETTINGS</button>
+            <button type="button" class="btn secondary-btn" onclick="openHelp()">HOW TO PLAY</button>
+            <button type="button" class="btn secondary-btn" onclick="changeDevice()">CHANGE DEVICE</button>
         </div>
         <p class="small-note" id="device-instructions">Single-player • Keyboard + Mouse</p>
     </div>
@@ -350,7 +403,7 @@
         <h1 style="color:#d2bd78">PERMANENT UPGRADES</h1>
         <p>Spend scrap coins earned from previous deployments. These enhancements stay unlocked on this device.</p>
         <div class="cards-container" id="meta-upgrade-cards"></div>
-        <div class="menu-actions"><button class="btn secondary-btn" onclick="closeMetaUpgrades()">BACK</button></div>
+        <div class="menu-actions"><button type="button" class="btn secondary-btn" onclick="closeMetaUpgrades()">BACK</button></div>
     </div>
 </div>
 
@@ -359,10 +412,16 @@
         <h1 style="color:#c5b98c">SETTINGS</h1>
         <div class="settings-row"><label for="volume-slider">Sound volume</label><input id="volume-slider" type="range" min="0" max="100" value="65" oninput="setVolume(this.value)"><b id="volume-value">65%</b></div>
         <div class="settings-row"><label for="sound-toggle">Sound effects</label><input id="sound-toggle" type="checkbox" checked onchange="toggleSound(this.checked)"></div>
+        <div class="settings-row" id="mobile-screen-size-row" style="display:none">
+            <label for="mobile-screen-size">Mobile screen size</label>
+            <input id="mobile-screen-size" type="range" min="60" max="100" step="5" value="100" oninput="setMobileScreenSize(this.value)">
+            <b id="mobile-screen-size-value">100%</b>
+        </div>
+        <p class="small-note" id="screen-size-note" style="display:none">Scales the gameplay viewport, HUD, joysticks, and menus evenly with empty outer borders. Proportions stay the same.</p>
         <p class="small-note">Your settings and best score are saved on this device.</p>
         <div class="menu-actions">
-            <button class="btn" onclick="closeSettings()">BACK</button>
-            <button class="btn secondary-btn" onclick="returnToMenu()">MAIN MENU</button>
+            <button type="button" class="btn" onclick="closeSettings()">BACK</button>
+            <button type="button" class="btn secondary-btn" onclick="returnToMenu()">MAIN MENU</button>
         </div>
     </div>
 </div>
@@ -372,7 +431,7 @@
         <h1 style="color:#c5b98c">HOW TO PLAY</h1>
         <p><b>WASD</b> move • <b>Mouse</b> aim • <b>Hold left click</b> to fire • <b>Space</b> tactical dash • <b>P</b> pause</p>
         <p>Destroy enemy tanks to earn combat experience and scrap coins. Select field upgrades when you level up. Every fifth level brings an elite commander tank boss.</p>
-        <div class="menu-actions"><button class="btn" onclick="closeHelp()">GOT IT</button></div>
+        <div class="menu-actions"><button type="button" class="btn" onclick="closeHelp()">GOT IT</button></div>
     </div>
 </div>
 
@@ -406,9 +465,9 @@
     <p id="over-subtitle">Your tank was destroyed in combat.</p>
     <div class="stat-pill">BEST SCORE: <b id="over-best">0</b></div>
     <div class="menu-actions">
-        <button class="btn" onclick="resetGame()">RESTART</button>
-        <button class="btn secondary-btn" onclick="showCharacterSelection()">SELECT TANK</button>
-        <button class="btn secondary-btn" onclick="returnToMenu()">MAIN MENU</button>
+        <button type="button" class="btn" onclick="resetGame()">RESTART</button>
+        <button type="button" class="btn secondary-btn" onclick="showCharacterSelection()">SELECT TANK</button>
+        <button type="button" class="btn secondary-btn" onclick="returnToMenu()">MAIN MENU</button>
     </div>
 </div>
 
@@ -416,9 +475,9 @@
     <div class="menu-panel">
         <h1 style="color:#c5b98c">PAUSED</h1>
         <div class="menu-actions">
-            <button class="btn" onclick="togglePause()">RESUME</button>
-            <button class="btn secondary-btn" onclick="openSettings()">SETTINGS</button>
-            <button class="btn secondary-btn" onclick="returnToMenu()">MAIN MENU</button>
+            <button type="button" class="btn" onclick="togglePause()">RESUME</button>
+            <button type="button" class="btn secondary-btn" onclick="openSettings()">SETTINGS</button>
+            <button type="button" class="btn secondary-btn" onclick="returnToMenu()">MAIN MENU</button>
         </div>
     </div>
 </div>
@@ -428,7 +487,7 @@
     <p>Select a tactical enhancement using your collected scrap coins (or skip for free coins)</p>
     <div class="cards-container" id="cards-container"></div>
     <div style="margin-top: 25px;">
-        <button class="btn secondary-btn" onclick="skipUpgrade()">SKIP (+5 COINS)</button>
+        <button type="button" class="btn secondary-btn" onclick="skipUpgrade()">SKIP (+5 COINS)</button>
     </div>
 </div>
 
@@ -468,6 +527,7 @@ let mobileAim = { x:1, y:0 };
 
 function selectDevice(mode) {
     mobileMode = mode === 'mobile';
+    document.body.classList.toggle('mobile-mode', mobileMode);
     deviceScreen.classList.remove('active');
     menuScreen.classList.add('active');
     document.getElementById('device-instructions').textContent = mobileMode
@@ -488,9 +548,11 @@ function updateTouchControls() {
     const show = mobileMode && gameStarted && !!P && !paused &&
         !gameoverScreen.classList.contains('active') &&
         !upgradeScreen.classList.contains('active') &&
-        !charSelectScreen.classList.contains('active');
+        !charSelectScreen.classList.contains('active') &&
+        !settingsScreen.classList.contains('active') &&
+        !pauseScreen.classList.contains('active');
     touchControls.style.display = show ? 'block' : 'none';
-    touchControls.style.pointerEvents = show ? 'auto' : 'none';
+    touchControls.style.pointerEvents = 'none';
 }
 function resetStick(state, knob) {
     state.active = false;
@@ -591,16 +653,40 @@ function renderMetaUpgrades() {
     });
 }
 function openSettings() {
+    if (gameStarted && P && P.h > 0 && !upgradeScreen.classList.contains('active')) {
+        paused = true;
+    }
     [menuScreen, pauseScreen, helpScreen, charSelectScreen, metaUpgradeScreen].forEach(s => s.classList.remove('active'));
     settingsScreen.classList.add('active');
     document.getElementById('volume-slider').value = Math.round(AudioFX.volume * 100);
     document.getElementById('volume-value').textContent = Math.round(AudioFX.volume * 100) + '%';
     document.getElementById('sound-toggle').checked = AudioFX.enabled;
+    const sizeRow = document.getElementById('mobile-screen-size-row');
+    const sizeNote = document.getElementById('screen-size-note');
+    sizeRow.style.display = mobileMode ? 'flex' : 'none';
+    sizeNote.style.display = mobileMode ? 'block' : 'none';
+    const savedSize = Number(localStorage.getItem('brMobileScreenSize') || 100);
+    document.getElementById('mobile-screen-size').value = savedSize;
+    document.getElementById('mobile-screen-size-value').textContent = savedSize + '%';
+    applyMobileScreenSize(savedSize);
+    updateTouchControls();
+}
+function setMobileScreenSize(value) {
+    const size = Math.max(60, Math.min(100, Number(value) || 100));
+    localStorage.setItem('brMobileScreenSize', String(size));
+    document.getElementById('mobile-screen-size-value').textContent = size + '%';
+    applyMobileScreenSize(size);
+}
+function applyMobileScreenSize(value) {
+    document.body.style.setProperty('--mobile-screen-scale', String(value / 100));
 }
 function closeSettings() {
     settingsScreen.classList.remove('active');
-    if (gameStarted && P && P.h > 0) { paused = false; }
-    else menuScreen.classList.add('active');
+    if (gameStarted && P && P.h > 0 && !upgradeScreen.classList.contains('active')) {
+        paused = false;
+    } else if (!gameStarted) {
+        menuScreen.classList.add('active');
+    }
     updateTouchControls();
 }
 function setVolume(value) {
@@ -622,7 +708,7 @@ function closeHelp() {
     updateTouchControls();
 }
 function togglePause() {
-    if (!gameStarted || !P || P.h <= 0 || upgradeScreen.classList.contains('active')) return;
+    if (!gameStarted || !P || P.h <= 0 || upgradeScreen.classList.contains('active') || settingsScreen.classList.contains('active')) return;
     paused = !paused;
     pauseScreen.classList.toggle('active', paused);
     updateTouchControls();
@@ -641,6 +727,7 @@ function returnToMenu() {
 function resize() { c.width = window.innerWidth; c.height = window.innerHeight; }
 window.onresize = resize;
 resize();
+applyMobileScreenSize(Number(localStorage.getItem('brMobileScreenSize') || 100));
 
 // --- SFX Synth (Web Audio API) ---
 const AudioFX = {
@@ -761,7 +848,7 @@ function resetGame() {
     classIndicator.style.color = '#d1c79a';
     classIndicator.style.textShadow = '0 1px 3px #000';
     
-    bullets = []; en = []; parts = []; packs = []; enemyShots = []; boss = null;
+    bullets = []; en = []; parts = []; packs = []; boss = null; enemyShots = [];
     m.x = P.x + mobileAim.x * 420; m.y = P.y + mobileAim.y * 420;
     resetStick(leftStick, document.getElementById('move-knob'));
     resetStick(rightStick, document.getElementById('aim-knob'));
