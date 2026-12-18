@@ -272,17 +272,18 @@
             .device-choice { width: min(220px, 80vw); }
         }
 
-        /* Mobile-only scrollable and resizable game viewport */
-        #gameShell { width:100vw; height:100dvh; transform-origin:top left; position:relative; }
+        /* Mobile viewport: the wrapper owns the true scroll size; the game is centered inside it. */
+        #gameViewport { position:relative; width:100vw; height:100dvh; overflow:visible; }
+        #gameShell { position:absolute; left:0; top:0; width:100vw; height:100dvh; transform:none; transform-origin:center center; }
         #screen-resize-tools { display:none; position:fixed; z-index:1000; right:12px; top:12px; font-family:'Segoe UI',sans-serif; }
         #screen-resize-toggle { background:#343d32; color:#fff; border:1px solid #a5a16a; border-radius:8px; padding:10px 13px; font-size:12px; font-weight:900; box-shadow:0 4px 14px #0008; }
-        #screen-resize-panel { margin-top:8px; width: min(230px, calc(100vw - 28px)); padding:12px; border:1px solid #8b9276; border-radius:10px; background:rgba(25,29,25,.97); box-shadow:0 8px 24px #0009; color:#fff; }
+        #screen-resize-panel { margin-top:8px; width:min(230px,calc(100vw - 28px)); padding:12px; border:1px solid #8b9276; border-radius:10px; background:rgba(25,29,25,.97); box-shadow:0 8px 24px #0009; color:#fff; }
         #screen-resize-panel[hidden] { display:none; }
         #screen-resize-panel label { display:flex; justify-content:space-between; gap:12px; font-size:12px; margin-bottom:8px; }
         #screen-size-slider { display:block; width:100%; accent-color:#c5b98c; }
         .resize-range { display:flex; justify-content:space-between; color:#b8b9a9; font-size:10px; margin-top:4px; }
-        html.mobile-resize-mode { overflow:auto; }
-        body.mobile-resize-mode { overflow:auto; overscroll-behavior:contain; touch-action:pan-x pan-y; }
+        html.mobile-resize-mode, body.mobile-resize-mode { overflow:auto; min-width:100%; min-height:100%; }
+        body.mobile-resize-mode { overscroll-behavior:contain; touch-action:pan-x pan-y; }
         body.mobile-resize-mode #screen-resize-tools { display:block; }
         body.mobile-resize-mode #gameShell { margin:0; }
         @media (max-width:700px) {
@@ -292,6 +293,7 @@
     </style>
 </head>
 <body>
+<div id="gameViewport">
 <div id="gameShell">
 
 <div id="ui" style="display: none;">
@@ -490,6 +492,7 @@ let gameStarted = false;
 let mobileMode = false;
 let mobileScreenScale = Number(localStorage.getItem('brMobileScreenScale') || 100) / 100;
 const gameShell = document.getElementById('gameShell');
+const gameViewport = document.getElementById('gameViewport');
 const resizeTools = document.getElementById('screen-resize-tools');
 const resizeToggle = document.getElementById('screen-resize-toggle');
 const resizePanel = document.getElementById('screen-resize-panel');
@@ -497,14 +500,24 @@ const screenSizeSlider = document.getElementById('screen-size-slider');
 const screenSizeValue = document.getElementById('screen-size-value');
 function applyMobileScreenScale() {
     const scale = mobileMode ? mobileScreenScale : 1;
-    gameShell.style.transform = mobileMode ? `scale(${scale})` : 'none';
-    // The transformed shell contributes its enlarged bounds to the page scroll area.
-    gameShell.style.width = '100vw';
-    gameShell.style.height = '100dvh';
+    const vw = Math.max(1, window.innerWidth);
+    const vh = Math.max(1, window.innerHeight);
+    // Below 100%, preserve a viewport-sized scroll area and center the complete smaller game.
+    // Above 100%, grow the wrapper to the transformed dimensions so every edge is scrollable.
+    const layoutWidth = Math.max(vw, vw * scale);
+    const layoutHeight = Math.max(vh, vh * scale);
+    gameViewport.style.width = `${layoutWidth}px`;
+    gameViewport.style.height = `${layoutHeight}px`;
+    gameShell.style.width = `${vw}px`;
+    gameShell.style.height = `${vh}px`;
+    gameShell.style.left = `${layoutWidth / 2}px`;
+    gameShell.style.top = `${layoutHeight / 2}px`;
+    gameShell.style.transform = `translate(-50%, -50%) scale(${scale})`;
     document.body.classList.toggle('mobile-resize-mode', mobileMode);
     document.documentElement.classList.toggle('mobile-resize-mode', mobileMode);
     screenSizeSlider.value = String(Math.round(mobileScreenScale * 100));
     screenSizeValue.textContent = `${Math.round(mobileScreenScale * 100)}%`;
+    if (!mobileMode) { window.scrollTo(0, 0); }
 }
 resizeToggle.addEventListener('click', () => {
     resizePanel.hidden = !resizePanel.hidden;
@@ -514,6 +527,7 @@ screenSizeSlider.addEventListener('input', () => {
     mobileScreenScale = Number(screenSizeSlider.value) / 100;
     localStorage.setItem('brMobileScreenScale', String(Math.round(mobileScreenScale * 100)));
     applyMobileScreenScale();
+    window.scrollTo(0, 0);
 });
 const touchControls = document.getElementById('mobile-controls');
 const deviceScreen = document.getElementById('device-screen');
@@ -1414,6 +1428,7 @@ refreshMenuStats();
 loop();
 </script>
 
+</div>
 </div>
 
 </body>
