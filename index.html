@@ -290,6 +290,219 @@
           body.mobile-resize-mode #screen-resize-tools { right:8px; top:8px; }
           body.mobile-resize-mode #screen-resize-toggle { padding:8px 10px; font-size:10px; }
         }
+    
+
+        /* Mobile layout v2: readable spacing, centered menus, and controls that do not compound-scale. */
+        body.mobile-resize-mode #ui {
+            left: max(8px, env(safe-area-inset-left));
+            top: max(8px, env(safe-area-inset-top));
+            width: max-content;
+            max-width: min(44vw, 250px);
+            padding: 9px 10px;
+            box-sizing: border-box;
+            transform: none;
+            transform-origin: top left;
+        }
+        body.mobile-resize-mode #ui .bar-container {
+            width: clamp(112px, 22vw, 174px);
+            max-width: 100%;
+            height: 8px;
+            margin: 3px 0 7px;
+        }
+        body.mobile-resize-mode #ui .stat-text {
+            font-size: clamp(8px, 1.6vh, 10px);
+            letter-spacing: 1px;
+        }
+        body.mobile-resize-mode #class-indicator {
+            font-size: clamp(11px, 2.1vh, 13px);
+            margin-bottom: 5px;
+        }
+        body.mobile-resize-mode #stats {
+            font-size: clamp(10px, 1.9vh, 12px);
+            line-height: 1.4;
+            margin-top: 3px;
+            padding-top: 5px;
+        }
+        body.mobile-resize-mode .hud-actions {
+            top: max(8px, env(safe-area-inset-top));
+            right: max(8px, env(safe-area-inset-right));
+            gap: 6px;
+        }
+        body.mobile-resize-mode .hud-actions .btn {
+            min-height: 34px;
+            padding: 7px 10px;
+            font-size: 10px;
+            letter-spacing: .6px;
+        }
+        body.mobile-resize-mode .overlay {
+            box-sizing: border-box;
+            padding: 10px;
+            overflow-x: hidden;
+            overflow-y: auto;
+            justify-content: flex-start;
+            align-items: center;
+            -webkit-overflow-scrolling: touch;
+        }
+        body.mobile-resize-mode .menu-panel {
+            width: min(700px, calc(100vw - 24px));
+            max-height: calc(100dvh - 20px);
+            overflow-x: hidden;
+            overflow-y: auto;
+            padding: clamp(12px, 2.4vh, 20px);
+            margin: auto;
+            box-sizing: border-box;
+        }
+        body.mobile-resize-mode h1 {
+            font-size: clamp(21px, 4.4vh, 32px);
+            line-height: 1.12;
+            letter-spacing: 1px;
+            margin: 0 0 7px;
+        }
+        body.mobile-resize-mode p {
+            max-width: min(500px, 90vw);
+            font-size: clamp(12px, 2.15vh, 15px);
+            line-height: 1.4;
+            margin: 0 auto 12px;
+        }
+        body.mobile-resize-mode .btn {
+            min-height: 40px;
+            padding: 9px 15px;
+            font-size: clamp(11px, 1.9vh, 14px);
+            letter-spacing: .6px;
+        }
+        body.mobile-resize-mode .menu-actions {
+            gap: 8px;
+        }
+        body.mobile-resize-mode .device-options {
+            gap: 10px !important;
+        }
+        body.mobile-resize-mode .device-choice {
+            width: min(230px, calc(50vw - 24px));
+            min-width: min(150px, 40vw);
+            padding: 12px 10px;
+        }
+        body.mobile-resize-mode .device-choice h2 {
+            font-size: clamp(15px, 2.8vh, 20px);
+            margin-bottom: 5px;
+        }
+        body.mobile-resize-mode .device-choice p {
+            font-size: clamp(11px, 1.8vh, 13px);
+            margin: 0;
+        }
+        body.mobile-resize-mode .cards-container {
+            max-width: 100%;
+            gap: 10px;
+            margin-top: 12px;
+        }
+        body.mobile-resize-mode .card {
+            width: min(210px, calc(100vw - 64px));
+            padding: 14px;
+        }
+        body.mobile-resize-mode .card p {
+            height: auto;
+            min-height: 34px;
+        }
+        body.mobile-resize-mode .settings-row {
+            width: min(420px, calc(100vw - 52px));
+            gap: 10px;
+            margin: 10px auto;
+            font-size: 13px;
+        }
+        body.mobile-resize-mode .settings-row input {
+            max-width: 42vw;
+        }
+        body.mobile-resize-mode .stick-control {
+            width: clamp(112px, 22vw, 140px);
+            height: 132px;
+            bottom: max(8px, env(safe-area-inset-bottom));
+        }
+        body.mobile-resize-mode .stick-base {
+            width: clamp(104px, 19vw, 124px);
+            height: clamp(104px, 19vw, 124px);
+        }
+        body.mobile-resize-mode .stick-knob {
+            width: clamp(40px, 7vw, 48px);
+            height: clamp(40px, 7vw, 48px);
+        }
+        body.mobile-resize-mode .stick-label {
+            top: 116px;
+            font-size: clamp(8px, 1.6vh, 10px);
+            letter-spacing: .8px;
+            white-space: nowrap;
+        }
+        body.mobile-resize-mode .mobile-dash-btn {
+            right: max(18px, calc(env(safe-area-inset-right) + 18px));
+            bottom: clamp(142px, 25vh, 178px);
+            width: clamp(88px, 16vw, 108px);
+            height: 40px;
+            font-size: 12px;
+        }
+        body.mobile-resize-mode #screen-resize-tools {
+            display: block;
+            position: fixed;
+            right: max(8px, env(safe-area-inset-right));
+            top: max(8px, env(safe-area-inset-top));
+            transform: none;
+            z-index: 10000;
+        }
+        body.mobile-resize-mode #screen-resize-toggle {
+            min-height: 34px;
+            padding: 7px 10px;
+            font-size: 10px;
+        }
+        body.mobile-resize-mode #screen-resize-panel {
+            width: min(230px, calc(100vw - 20px));
+        }
+        @media (orientation: landscape) and (max-height: 520px) {
+            body.mobile-resize-mode .overlay { padding: 6px; }
+            body.mobile-resize-mode .menu-panel { max-height: calc(100dvh - 12px); padding: 10px 14px; }
+            body.mobile-resize-mode .cards-container { margin-top: 8px; }
+            body.mobile-resize-mode .stick-control { height: 120px; }
+            body.mobile-resize-mode .stick-label { top: 108px; }
+        }
+
+        /* Compact replacement for the large left-side HUD on mobile. */
+        body.mobile-resize-mode #ui { display:none !important; }
+        body.mobile-resize-mode #mobile-hud {
+            display:block; position:absolute; inset:0; z-index:8;
+            pointer-events:none; font-family:'Segoe UI',sans-serif;
+        }
+        body.mobile-resize-mode #mobile-hp-wrap {
+            position:absolute; top:max(9px, env(safe-area-inset-top)); left:50%;
+            transform:translateX(-50%); width:clamp(150px, 48vw, 360px);
+            display:flex; align-items:center; gap:6px;
+        }
+        body.mobile-resize-mode #mobile-hp-label,
+        body.mobile-resize-mode #mobile-xp-label {
+            color:#f4eadc; font-size:9px; line-height:1; font-weight:900;
+            letter-spacing:1px; text-shadow:0 1px 3px #000;
+        }
+        body.mobile-resize-mode #mobile-hp-track {
+            flex:1; height:11px; overflow:hidden; border:1px solid rgba(255,255,255,.7);
+            border-radius:3px; background:rgba(30,10,10,.78);
+            box-shadow:0 2px 6px #0009;
+        }
+        #mobile-hp-fill {
+            width:100%; height:100%; background:linear-gradient(90deg,#a40000,#ff3939);
+            transition:width .15s ease;
+        }
+        body.mobile-resize-mode #mobile-xp-wrap {
+            position:absolute; left:max(9px, env(safe-area-inset-left)); top:50%;
+            transform:translateY(-50%); display:flex; flex-direction:column;
+            align-items:center; gap:5px;
+        }
+        body.mobile-resize-mode #mobile-xp-track {
+            width:9px; height:clamp(85px, 30vh, 170px); overflow:hidden;
+            border:1px solid rgba(255,255,255,.65); border-radius:3px;
+            background:rgba(30,27,8,.78); display:flex; align-items:flex-end;
+            box-shadow:0 2px 6px #0009;
+        }
+        #mobile-xp-fill {
+            width:100%; height:0%; background:linear-gradient(0deg,#d5a900,#fff04a);
+            transition:height .15s ease;
+        }
+        body.mobile-resize-mode #mobile-xp-label { color:#ffe34b; }
+
     </style>
 </head>
 <body>
@@ -312,6 +525,18 @@
         Weapon: <span id="val-weapon">Pulse</span><br>
         Score: <span id="val-score">0</span><br>
         Scrap Coins: <span id="val-coins">0</span>
+    </div>
+</div>
+
+<!-- Compact mobile HUD: HP across the top and XP vertically on the left. -->
+<div id="mobile-hud" aria-hidden="true" style="display:none">
+    <div id="mobile-hp-wrap">
+        <span id="mobile-hp-label">HP</span>
+        <div id="mobile-hp-track"><div id="mobile-hp-fill"></div></div>
+    </div>
+    <div id="mobile-xp-wrap">
+        <span id="mobile-xp-label">XP</span>
+        <div id="mobile-xp-track"><div id="mobile-xp-fill"></div></div>
     </div>
 </div>
 
@@ -455,6 +680,9 @@
 
 <canvas id="c"></canvas>
 
+</div>
+</div>
+
 <div id="screen-resize-tools" aria-label="Mobile screen size controls">
   <button id="screen-resize-toggle" type="button" aria-expanded="false">⤢ SCREEN SIZE</button>
   <div id="screen-resize-panel" hidden>
@@ -470,6 +698,9 @@ const ui = document.getElementById('ui');
 const hpBar = document.getElementById('hp-bar');
 const xpBar = document.getElementById('xp-bar');
 const dashBar = document.getElementById('dash-bar');
+const mobileHud = document.getElementById('mobile-hud');
+const mobileHpFill = document.getElementById('mobile-hp-fill');
+const mobileXpFill = document.getElementById('mobile-xp-fill');
 const valLvl = document.getElementById('val-lvl');
 const valScore = document.getElementById('val-score');
 const valCoins = document.getElementById('val-coins');
@@ -490,7 +721,7 @@ let bestScore = Number(localStorage.getItem('brBestScore') || 0);
 let metaCoins = Number(localStorage.getItem('brMetaCoins') || 0);
 let gameStarted = false;
 let mobileMode = false;
-let mobileScreenScale = Number(localStorage.getItem('brMobileScreenScale') || 100) / 100;
+let mobileScreenScale = Number(localStorage.getItem('brMobileScreenScaleV2') || 100) / 100;
 const gameShell = document.getElementById('gameShell');
 const gameViewport = document.getElementById('gameViewport');
 const resizeTools = document.getElementById('screen-resize-tools');
@@ -525,9 +756,8 @@ resizeToggle.addEventListener('click', () => {
 });
 screenSizeSlider.addEventListener('input', () => {
     mobileScreenScale = Number(screenSizeSlider.value) / 100;
-    localStorage.setItem('brMobileScreenScale', String(Math.round(mobileScreenScale * 100)));
+    localStorage.setItem('brMobileScreenScaleV2', String(Math.round(mobileScreenScale * 100)));
     applyMobileScreenScale();
-    window.scrollTo(0, 0);
 });
 const touchControls = document.getElementById('mobile-controls');
 const deviceScreen = document.getElementById('device-screen');
@@ -561,6 +791,7 @@ function updateTouchControls() {
         !gameoverScreen.classList.contains('active') &&
         !upgradeScreen.classList.contains('active') &&
         !charSelectScreen.classList.contains('active');
+    if (mobileHud) mobileHud.style.display = (mobileMode && gameStarted && !!P) ? 'block' : 'none';
     touchControls.style.display = show ? 'block' : 'none';
     touchControls.style.pointerEvents = show ? 'auto' : 'none';
 }
@@ -1012,8 +1243,12 @@ function skipUpgrade() {
 }
 
 function updateUI() {
-    hpBar.style.width = `${Math.max(0, (P.h / P.max) * 100)}%`;
-    xpBar.style.width = `${(P.xp / (20 + P.lvl * 5)) * 100}%`;
+    const hpPercent = Math.max(0, Math.min(100, (P.h / P.max) * 100));
+    const xpPercent = Math.max(0, Math.min(100, (P.xp / (20 + P.lvl * 5)) * 100));
+    hpBar.style.width = `${hpPercent}%`;
+    xpBar.style.width = `${xpPercent}%`;
+    if (mobileHpFill) mobileHpFill.style.width = `${hpPercent}%`;
+    if (mobileXpFill) mobileXpFill.style.height = `${xpPercent}%`;
     dashBar.style.width = `${Math.max(0, 100 - (P.dashCooldown / 55) * 100)}%`;
     valLvl.textContent = P.lvl;
     valScore.textContent = P.score;
@@ -1427,9 +1662,6 @@ refreshMenuStats();
 
 loop();
 </script>
-
-</div>
-</div>
 
 </body>
 </html>
