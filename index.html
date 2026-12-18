@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-    <title>Tank Battle Royale - Armored Warfare</title>
+    <title>Tank Battle Royale - Mobile Full Screen</title>
     <style>
         html, body {
             margin: 0;
@@ -17,6 +17,8 @@
             display: block;
             cursor: crosshair;
         }
+        #gameShell { position:absolute; overflow:hidden; }
+        #c { position:absolute; inset:0; display:block; width:100%; height:100%; }
         
         /* Military Glassmorphism UI */
         #ui {
@@ -273,8 +275,9 @@
         }
 
         /* Mobile viewport: the wrapper owns the true scroll size; the game is centered inside it. */
-        #gameViewport { position:relative; width:100vw; height:100dvh; overflow:visible; }
-        #gameShell { position:absolute; left:0; top:0; width:100vw; height:100dvh; transform:none; transform-origin:center center; }
+        html, body { width:100%; height:100%; min-width:100%; min-height:100%; margin:0; }
+        #gameViewport { position:relative; width:100vw; height:100dvh; min-height:100svh; overflow:visible; }
+        #gameShell { position:absolute; left:0; top:0; width:100vw; height:100dvh; min-height:100svh; transform:none; transform-origin:center center; }
         #screen-resize-tools { display:none; position:fixed; z-index:1000; right:12px; top:12px; font-family:'Segoe UI',sans-serif; }
         #screen-resize-toggle { background:#343d32; color:#fff; border:1px solid #a5a16a; border-radius:8px; padding:10px 13px; font-size:12px; font-weight:900; box-shadow:0 4px 14px #0008; }
         #screen-resize-panel { margin-top:8px; width:min(230px,calc(100vw - 28px)); padding:12px; border:1px solid #8b9276; border-radius:10px; background:rgba(25,29,25,.97); box-shadow:0 8px 24px #0009; color:#fff; }
@@ -502,18 +505,28 @@
             transition:height .15s ease;
         }
         body.mobile-resize-mode #mobile-xp-label { color:#ffe34b; }
-        body.mobile-resize-mode #mobile-radar {
-            display:block; position:absolute;
-            top:max(48px, calc(env(safe-area-inset-top) + 43px));
-            right:max(9px, env(safe-area-inset-right));
-            width:clamp(94px, 17vw, 142px); aspect-ratio:180 / 102;
-            z-index:9; overflow:hidden; border:1px solid rgba(230,224,193,.8);
-            border-radius:5px; background:rgba(13,18,13,.78);
-            box-shadow:0 2px 8px rgba(0,0,0,.55); pointer-events:none;
-        }
-        #mobile-radar-canvas { display:block; width:100%; height:100%; }
 
-    </style>
+
+    
+        /* Keep mobile pause/settings controls above the game canvas and away from the resize widget. */
+        body.mobile-resize-mode #hud-actions {
+            display:flex !important;
+            position:fixed !important;
+            top: max(52px, calc(env(safe-area-inset-top) + 48px)) !important;
+            right: max(8px, env(safe-area-inset-right)) !important;
+            z-index: 20000 !important;
+            pointer-events:auto !important;
+            isolation:isolate;
+        }
+        body.mobile-resize-mode #hud-actions button {
+            position:relative;
+            z-index:20001;
+            pointer-events:auto !important;
+            touch-action:manipulation;
+            -webkit-tap-highlight-color: transparent;
+            cursor:pointer;
+        }
+</style>
 </head>
 <body>
 <div id="gameViewport">
@@ -548,11 +561,6 @@
         <span id="mobile-xp-label">XP</span>
         <div id="mobile-xp-track"><div id="mobile-xp-fill"></div></div>
     </div>
-</div>
-
-<!-- Mobile full-arena radar: shows the player and every enemy, including distant shooters. -->
-<div id="mobile-radar" aria-label="Full arena radar" style="display:none">
-    <canvas id="mobile-radar-canvas" width="180" height="102"></canvas>
 </div>
 
 <div class="hud-actions" id="hud-actions" style="display:none">
@@ -716,9 +724,6 @@ const dashBar = document.getElementById('dash-bar');
 const mobileHud = document.getElementById('mobile-hud');
 const mobileHpFill = document.getElementById('mobile-hp-fill');
 const mobileXpFill = document.getElementById('mobile-xp-fill');
-const mobileRadar = document.getElementById('mobile-radar');
-const mobileRadarCanvas = document.getElementById('mobile-radar-canvas');
-const mobileRadarCtx = mobileRadarCanvas ? mobileRadarCanvas.getContext('2d') : null;
 const valLvl = document.getElementById('val-lvl');
 const valScore = document.getElementById('val-score');
 const valCoins = document.getElementById('val-coins');
@@ -739,7 +744,7 @@ let bestScore = Number(localStorage.getItem('brBestScore') || 0);
 let metaCoins = Number(localStorage.getItem('brMetaCoins') || 0);
 let gameStarted = false;
 let mobileMode = false;
-let mobileScreenScale = Number(localStorage.getItem('brMobileScreenScaleV2') || 100) / 100;
+let mobileScreenScale = Number(localStorage.getItem('brMobileScreenScaleV3') || 100) / 100;
 const gameShell = document.getElementById('gameShell');
 const gameViewport = document.getElementById('gameViewport');
 const resizeTools = document.getElementById('screen-resize-tools');
@@ -747,12 +752,15 @@ const resizeToggle = document.getElementById('screen-resize-toggle');
 const resizePanel = document.getElementById('screen-resize-panel');
 const screenSizeSlider = document.getElementById('screen-size-slider');
 const screenSizeValue = document.getElementById('screen-size-value');
+function getGameViewportSize() {
+    // Use the actual browser content area so mobile address bars do not crop the bottom.
+    const width = Math.max(1, document.documentElement.clientWidth || window.innerWidth);
+    const height = Math.max(1, window.innerHeight || document.documentElement.clientHeight);
+    return { width, height };
+}
 function applyMobileScreenScale() {
     const scale = mobileMode ? mobileScreenScale : 1;
-    const vw = Math.max(1, window.innerWidth);
-    const vh = Math.max(1, window.innerHeight);
-    // Below 100%, preserve a viewport-sized scroll area and center the complete smaller game.
-    // Above 100%, grow the wrapper to the transformed dimensions so every edge is scrollable.
+    const { width: vw, height: vh } = getGameViewportSize();
     const layoutWidth = Math.max(vw, vw * scale);
     const layoutHeight = Math.max(vh, vh * scale);
     gameViewport.style.width = `${layoutWidth}px`;
@@ -766,7 +774,7 @@ function applyMobileScreenScale() {
     document.documentElement.classList.toggle('mobile-resize-mode', mobileMode);
     screenSizeSlider.value = String(Math.round(mobileScreenScale * 100));
     screenSizeValue.textContent = `${Math.round(mobileScreenScale * 100)}%`;
-    if (!mobileMode) { window.scrollTo(0, 0); }
+    if (!mobileMode) window.scrollTo(0, 0);
 }
 resizeToggle.addEventListener('click', () => {
     resizePanel.hidden = !resizePanel.hidden;
@@ -774,7 +782,7 @@ resizeToggle.addEventListener('click', () => {
 });
 screenSizeSlider.addEventListener('input', () => {
     mobileScreenScale = Number(screenSizeSlider.value) / 100;
-    localStorage.setItem('brMobileScreenScaleV2', String(Math.round(mobileScreenScale * 100)));
+    localStorage.setItem('brMobileScreenScaleV3', String(Math.round(mobileScreenScale * 100)));
     applyMobileScreenScale();
 });
 const touchControls = document.getElementById('mobile-controls');
@@ -810,61 +818,9 @@ function updateTouchControls() {
         !upgradeScreen.classList.contains('active') &&
         !charSelectScreen.classList.contains('active');
     if (mobileHud) mobileHud.style.display = (mobileMode && gameStarted && !!P) ? 'block' : 'none';
-    if (mobileRadar) mobileRadar.style.display = (mobileMode && gameStarted && !!P) ? 'block' : 'none';
-    drawMobileRadar();
     touchControls.style.display = show ? 'block' : 'none';
     touchControls.style.pointerEvents = show ? 'auto' : 'none';
 }
-function drawMobileRadar() {
-    if (!mobileRadarCtx || !mobileMode || !gameStarted || !P) return;
-    const ctx = mobileRadarCtx;
-    const w = mobileRadarCanvas.width, h = mobileRadarCanvas.height;
-    const pad = 7;
-    const mapW = w - pad * 2, mapH = h - pad * 2;
-    const point = (x, y) => ({
-        x: pad + Math.max(0, Math.min(1, x / Math.max(1, c.width))) * mapW,
-        y: pad + Math.max(0, Math.min(1, y / Math.max(1, c.height))) * mapH
-    });
-
-    ctx.clearRect(0, 0, w, h);
-    ctx.fillStyle = 'rgba(12,17,12,.94)';
-    ctx.fillRect(0, 0, w, h);
-    ctx.strokeStyle = 'rgba(194,190,155,.32)';
-    ctx.lineWidth = 1;
-    ctx.strokeRect(pad, pad, mapW, mapH);
-    ctx.beginPath();
-    ctx.moveTo(pad + mapW / 2, pad); ctx.lineTo(pad + mapW / 2, pad + mapH);
-    ctx.moveTo(pad, pad + mapH / 2); ctx.lineTo(pad + mapW, pad + mapH / 2);
-    ctx.stroke();
-
-    if (Array.isArray(en)) {
-        en.forEach(enemy => {
-            const p = point(enemy.x, enemy.y);
-            const isShooter = enemy.role === 'sentinel';
-            const isScout = enemy.role === 'scout';
-            ctx.beginPath();
-            ctx.fillStyle = isShooter ? '#ff9f32' : isScout ? '#ffe05a' : '#aab39a';
-            ctx.arc(p.x, p.y, isShooter ? 3.4 : 2.5, 0, Math.PI * 2);
-            ctx.fill();
-            if (isShooter) {
-                ctx.strokeStyle = '#fff0c5';
-                ctx.lineWidth = 1;
-                ctx.stroke();
-            }
-        });
-    }
-    if (boss) {
-        const p = point(boss.x, boss.y);
-        ctx.fillStyle = '#ff4d43';
-        ctx.beginPath(); ctx.arc(p.x, p.y, 4.2, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = '#fff'; ctx.lineWidth = 1; ctx.stroke();
-    }
-    const player = point(P.x, P.y);
-    ctx.fillStyle = '#63f0a2';
-    ctx.beginPath(); ctx.arc(player.x, player.y, 3.8, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = '#eafff0'; ctx.lineWidth = 1; ctx.stroke();
-}
-
 function resetStick(state, knob) {
     state.active = false;
     state.pointerId = null;
@@ -1011,10 +967,18 @@ function returnToMenu() {
     updateTouchControls();
 }
 
-function resize() { c.width = window.innerWidth; c.height = window.innerHeight; }
-window.onresize = () => { resize(); applyMobileScreenScale(); };
+function resize() {
+    const { width, height } = getGameViewportSize();
+    c.width = width;
+    c.height = height;
+    c.style.width = `${width}px`;
+    c.style.height = `${height}px`;
+    applyMobileScreenScale();
+}
+window.addEventListener('resize', resize, { passive:true });
+window.addEventListener('orientationchange', () => requestAnimationFrame(resize), { passive:true });
+if (window.visualViewport) window.visualViewport.addEventListener('resize', () => requestAnimationFrame(resize), { passive:true });
 resize();
-applyMobileScreenScale();
 
 // --- SFX Synth (Web Audio API) ---
 const AudioFX = {
